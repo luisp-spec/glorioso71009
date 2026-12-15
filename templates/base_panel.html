@@ -1,0 +1,106 @@
+{% load static ui %}<!doctype html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Panel{% endblock %} · {{ institution.full_name }}</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-bs-theme',t)}catch(e){}</script>
+</head>
+<body class="panel">
+<a class="visually-hidden-focusable skip-link" href="#main">Saltar al contenido</a>
+<aside class="sidebar" id="sidebar" aria-label="Navegación principal">
+  <a class="brand" href="{% url 'core:dashboard' %}">
+    <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+    <span><strong>GLORIOSO 71009</strong><small>Gestión académica</small></span>
+  </a>
+  <nav class="nav-scroll">
+    {% with r=request.user.role %}
+    <a class="nav-link-x {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'core:dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    {% if r == 'APODERADO' %}<a class="nav-link-x" href="{% url 'guardians:portal' %}"><i class="bi bi-people"></i> Mi familia</a>{% endif %}
+
+    {% if r != 'APODERADO' and r != 'SIN_ROL' %}
+    <div class="nav-title">Institucional</div>
+    <a class="nav-link-x" href="{% url 'students:student_list' %}"><i class="bi bi-person-vcard"></i> Estudiantes</a>
+    {% if r != 'DOCENTE' %}<a class="nav-link-x" href="{% url 'guardians:guardian_list' %}"><i class="bi bi-people"></i> Apoderados</a>
+    <a class="nav-link-x" href="{% url 'teachers:teacher_list' %}"><i class="bi bi-person-badge"></i> Docentes y personal</a>
+    <a class="nav-link-x" href="{% url 'enrollment:list' %}"><i class="bi bi-journal-check"></i> Matrículas</a>
+    {% if r == 'SUPERADMIN' or r == 'DIRECTOR' or r == 'ADMINISTRATIVO' %}<a class="nav-link-x" href="{% url 'enrollment:quick' %}"><i class="bi bi-lightning-charge"></i> Matrícula rápida</a>{% endif %}{% endif %}
+
+    <div class="nav-title">Académico</div>
+    {% if r != 'DOCENTE' %}<a class="nav-link-x" href="{% url 'academics:home' %}"><i class="bi bi-diagram-3"></i> Gestión académica</a>{% endif %}
+    <a class="nav-link-x" href="{% url 'evaluations:grid' %}"><i class="bi bi-award"></i> Evaluaciones</a>
+    <a class="nav-link-x" href="{% url 'attendance:daily' %}"><i class="bi bi-calendar-check"></i> Asistencia</a>
+    <a class="nav-link-x" href="{% url 'schedules:weekly' %}"><i class="bi bi-clock"></i> Horarios</a>
+    <a class="nav-link-x" href="{% url 'schedules:event_list' %}"><i class="bi bi-calendar-event"></i> Calendario</a>
+
+    {% if r == 'SUPERADMIN' or r == 'DIRECTOR' or r == 'ADMINISTRATIVO' %}
+    <div class="nav-title">Página web</div>
+    <a class="nav-link-x" href="{% url 'portal:staff_consultas' %}"><i class="bi bi-chat-dots"></i> Consultas</a>
+    <a class="nav-link-x" href="{% url 'portal:staff_pre' %}"><i class="bi bi-person-plus"></i> Pre-inscripciones</a>
+    <a class="nav-link-x" href="{% url 'portal:announcement_list' %}"><i class="bi bi-megaphone"></i> Anuncios</a>
+    {% endif %}
+    <div class="nav-title">Biblioteca</div>
+    <a class="nav-link-x" href="{% url 'library:book_list' %}"><i class="bi bi-book"></i> Libros</a>
+    <a class="nav-link-x" href="{% url 'library:loan_list' %}"><i class="bi bi-arrow-left-right"></i> Préstamos</a>
+
+    {% if r == 'SUPERADMIN' or r == 'DIRECTOR' or r == 'ADMINISTRATIVO' %}
+    <div class="nav-title">Documentos</div>
+    <a class="nav-link-x" href="{% url 'reports:center' %}"><i class="bi bi-file-earmark-bar-graph"></i> Reportes y Excel</a>
+    {% if r != 'DIRECTOR' %}<a class="nav-link-x" href="{% url 'reports:import_students' %}"><i class="bi bi-upload"></i> Importar estudiantes</a>{% endif %}
+    {% endif %}
+    {% if r == 'SUPERADMIN' %}
+    <div class="nav-title">Administración</div>
+    <a class="nav-link-x" href="{% url 'accounts:user_list' %}"><i class="bi bi-shield-lock"></i> Usuarios {% if pending_users %}<span class="badge bg-warning text-dark ms-1">{{ pending_users }}</span>{% endif %}</a>
+    <a class="nav-link-x" href="{% url 'audit:list' %}"><i class="bi bi-clipboard-data"></i> Auditoría</a>
+    <a class="nav-link-x" href="{% url 'configuration:institution' %}"><i class="bi bi-gear"></i> Configuración</a>
+    <a class="nav-link-x" href="{% url 'configuration:backup' %}"><i class="bi bi-hdd"></i> Respaldo</a>
+    <a class="nav-link-x" href="/administracion-django/"><i class="bi bi-database-gear"></i> Admin de datos</a>
+    {% endif %}
+    {% endif %}
+    <div class="nav-title">Público</div>
+    <a class="nav-link-x" href="{% url 'virtual_tour:home' %}" target="_blank" rel="noopener"><i class="bi bi-globe2"></i> Página web pública</a>
+    <a class="nav-link-x" href="{% url 'virtual_tour:tour' %}" target="_blank" rel="noopener"><i class="bi bi-badge-3d"></i> Recorrido virtual</a>
+    {% endwith %}
+  </nav>
+</aside>
+
+<div class="content-wrap">
+  <header class="topbar">
+    <button class="btn btn-icon d-lg-none" id="menuBtn" aria-label="Abrir menú"><i class="bi bi-list fs-4"></i></button>
+    <div class="search-box position-relative flex-grow-1">
+      <i class="bi bi-search"></i>
+      <input id="globalSearch" type="search" class="form-control" placeholder="Buscar estudiantes, personal, libros…" autocomplete="off" aria-label="Buscador global" data-url="{% url 'core:search' %}">
+      <div id="searchResults" class="search-results d-none"></div>
+    </div>
+    <button class="btn btn-icon" id="themeBtn" aria-label="Cambiar tema claro/oscuro" title="Tema claro/oscuro"><i class="bi bi-moon-stars"></i></button>
+    <a class="btn btn-icon position-relative" href="{% url 'notifications:list' %}" aria-label="Notificaciones"><i class="bi bi-bell"></i>
+      {% if unread_notifications %}<span class="notif-dot">{{ unread_notifications }}</span>{% endif %}</a>
+    <div class="dropdown">
+      <button class="btn user-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+        <span class="avatar">{{ request.user.display_name|slice:":1"|upper }}</span>
+        <span class="d-none d-md-inline">{{ request.user.display_name }}<small>{{ request.user.get_role_display }}</small></span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><span class="dropdown-item-text small text-muted">{{ request.user.username }}</span></li>
+        <li><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button></form></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main" class="page container-fluid">
+    {% if request.user.is_readonly %}<div class="alert alert-info py-2 small"><i class="bi bi-eye"></i> Cuenta de demostración: acceso de solo consulta con datos ficticios.</div>{% endif %}
+    {% for m in messages %}<div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} alert-dismissible fade show" role="alert">{{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button></div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="panel-footer">Sistema académico independiente — no es SIAGIE ni una plataforma oficial del MINEDU. Visualización 3D referencial.</footer>
+</div>
+<div class="sidebar-backdrop" id="backdrop"></div>
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

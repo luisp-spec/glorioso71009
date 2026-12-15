@@ -1,0 +1,6 @@
+<form method="get" class="filter-bar">
+  {% if has_search or q != None %}<div class="flex-grow-1" style="min-width:220px"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Buscar…" aria-label="Buscar"></div>{% endif %}
+  {% if filter_form %}{% for f in filter_form %}{% if f.name != 'q' %}<div>{{ f }}</div>{% endif %}{% endfor %}{% endif %}
+  <button class="btn btn-wine" type="submit"><i class="bi bi-funnel"></i> Filtrar</button>
+  <a class="btn btn-outline-secondary" href="?">Limpiar</a>
+</form>

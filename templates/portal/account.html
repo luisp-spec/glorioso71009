@@ -1,0 +1,19 @@
+{% extends "portal/_base.html" %}
+{% block title %}Mi cuenta{% endblock %}
+{% block inner %}
+<h1 class="h2 text-wine">Hola, {{ request.user.first_name|default:request.user.username }}</h1>
+<p class="text-muted">Su cuenta es de <strong>visitante</strong>: puede hacer consultas y solicitar pre-inscripción. No tiene acceso al sistema académico.</p>
+<div class="row g-3">
+  <div class="col-md-6"><div class="card-x p-3 h-100"><h2 class="h6"><i class="bi bi-chat-dots"></i> Consultas</h2><p class="small text-muted">Envíe preguntas a la institución y vea sus respuestas.</p>
+    {% for c in consultas %}<div class="small border-bottom py-1">{{ c.subject }} <span class="badge {% if c.status == 'RESPONDIDA' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ c.get_status_display }}</span></div>{% endfor %}
+    <a class="btn btn-wine btn-sm mt-2" href="{% url 'portal:consultas' %}">Hacer una consulta</a></div></div>
+  <div class="col-md-6"><div class="card-x p-3 h-100"><h2 class="h6"><i class="bi bi-person-plus"></i> Pre-inscripción</h2><p class="small text-muted">Solicite una vacante. La institución confirmará la matrícula.</p>
+    {% for r in pre %}<div class="small border-bottom py-1">{{ r.child_first_name }} {{ r.child_paternal }} · {{ r.desired_grade }} <span class="badge bg-secondary">{{ r.get_status_display }}</span></div>{% endfor %}
+    <a class="btn btn-wine btn-sm mt-2" href="{% url 'portal:preinscripcion' %}">Solicitar pre-inscripción</a></div></div>
+  <div class="col-12"><div class="card-x p-3"><h2 class="h6"><i class="bi bi-shield-lock"></i> ¿Es docente, personal o apoderado de la institución?</h2>
+    {% if access_pending %}<p class="small mb-0 text-success">Su solicitud de acceso está pendiente de aprobación por el administrador.</p>
+    {% else %}<p class="small text-muted">Solicite acceso al sistema. El administrador verificará su identidad y le asignará un rol; hasta entonces su cuenta seguirá siendo de visitante.</p>
+    <form method="post" action="{% url 'portal:request_access' %}">{% csrf_token %}<button class="btn btn-outline-secondary btn-sm">Solicitar acceso al sistema</button></form>{% endif %}</div></div>
+</div>
+<form method="post" action="{% url 'accounts:logout' %}" class="mt-3">{% csrf_token %}<button class="btn btn-link p-0">Cerrar sesión</button></form>
+{% endblock %}

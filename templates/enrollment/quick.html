@@ -1,0 +1,19 @@
+{% extends "base_panel.html" %}
+{% block title %}Matrícula rápida{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Matrícula rápida</h1><p class="text-muted mb-0 small">Registra al estudiante, su apoderado y la matrícula en un solo paso. Si algo falla, no se guarda nada.</p></div>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'enrollment:list' %}"><i class="bi bi-arrow-left"></i> Volver</a></div>
+{% if pre %}<div class="alert alert-info py-2 small"><i class="bi bi-globe"></i> Datos precargados desde una pre-inscripción web de <strong>{{ pre.applicant_name }}</strong>. Revíselos antes de guardar.</div>{% endif %}
+<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% if pre %}<input type="hidden" name="pre" value="{{ pre.pk }}">{% endif %}
+<div class="card-x anim p-4 mb-3"><h2 class="h6 text-uppercase text-muted">1 · Estudiante</h2>
+  {% if sform.non_field_errors %}<div class="alert alert-danger">{{ sform.non_field_errors }}</div>{% endif %}
+  <div class="row g-3">{% for f in sform %}<div class="col-md-4"><label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} <span class="text-danger">*</span>{% endif %}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}</div></div>
+<div class="card-x anim p-4 mb-3"><h2 class="h6 text-uppercase text-muted">2 · Apoderado (opcional)</h2>
+  <div class="row g-3">{% for f in gform %}<div class="col-md-4"><label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}</div>
+  <p class="small text-muted mt-2 mb-0">Si el documento del apoderado ya existe, se reutiliza su registro (un apoderado puede tener varios estudiantes).</p></div>
+<div class="card-x anim p-4 mb-3"><h2 class="h6 text-uppercase text-muted">3 · Matrícula</h2>
+  {% if eform.non_field_errors %}<div class="alert alert-danger">{{ eform.non_field_errors }}</div>{% endif %}
+  <div class="row g-3">{% for f in eform %}<div class="col-md-4"><label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}</div></div>
+<button class="btn btn-wine btn-lg"><i class="bi bi-check2-circle"></i> Registrar matrícula</button>
+</form>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base_panel.html" %}
+{% block title %}Importar estudiantes{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Importar estudiantes desde Excel</h1></div>
+<div class="card-x p-4" style="max-width:760px"><ol class="small text-muted"><li>Descargue la plantilla y complete una fila por estudiante.</li><li>Suba el archivo: se validarán columnas, formatos y duplicados.</li><li>Revise la vista previa y confirme. Nada se guarda hasta confirmar.</li></ol>
+<a class="btn btn-outline-secondary btn-sm mb-3" href="{% url 'reports:import_template' %}"><i class="bi bi-download"></i> Descargar plantilla</a>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="btn btn-wine">Validar archivo</button></form></div>
+{% endblock %}

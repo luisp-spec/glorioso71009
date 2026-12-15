@@ -1,0 +1,26 @@
+{% extends "base_panel.html" %}
+{% load ui %}
+{% block title %}Usuarios{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Usuarios y accesos</h1><a class="btn btn-wine btn-sm" href="{% url 'accounts:user_create' %}"><i class="bi bi-plus-lg"></i> Nuevo usuario</a></div>
+<div class="card-x p-3">
+  <form class="filter-bar" method="get"><input class="form-control" style="max-width:260px" name="q" value="{{ q }}" placeholder="Usuario o apellido">
+    <select class="form-select" style="max-width:240px" name="status"><option value="">Todos los estados</option>{% for k,v in statuses %}<option value="{{ k }}" {% if k == current_status %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+    <button class="btn btn-wine">Filtrar</button></form>
+  <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead><tbody>
+  {% for u in object_list %}<tr><td>{{ u.username }}</td><td>{{ u.display_name }}<br><small class="text-muted">{{ u.email }}</small></td><td>{{ u.get_role_display }}</td>
+    <td><span class="badge {% if u.status == 'APROBADO' %}bg-success{% elif u.status == 'PENDIENTE' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ u.get_status_display }}</span>{% if not u.is_active and u.status == 'APROBADO' %} <span class="badge bg-dark">desactivado</span>{% endif %}</td>
+    <td class="text-end">
+      {% if u.is_superuser %}<span class="text-muted small">Protegido</span>
+      {% elif u.status == 'PENDIENTE' %}
+        <form method="post" action="{% url 'accounts:user_decision' u.pk %}" class="d-inline-flex gap-1">{% csrf_token %}
+          <select name="role" class="form-select form-select-sm" style="width:170px" required><option value="">Asignar rol…</option>{% for k,v in roles %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+          <button name="action" value="approve" class="btn btn-sm btn-success">Aprobar</button><button name="action" value="reject" class="btn btn-sm btn-outline-danger">Rechazar</button></form>
+      {% else %}
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:user_edit' u.pk %}"><i class="bi bi-pencil"></i></a>
+        <form method="post" action="{% url 'accounts:user_decision' u.pk %}" class="d-inline">{% csrf_token %}<button name="action" value="toggle" class="btn btn-sm btn-outline-dark">{% if u.is_active %}Desactivar{% else %}Activar{% endif %}</button></form>
+      {% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">Sin usuarios.</td></tr>{% endfor %}</tbody></table></div>
+  {% include "core/_pagination.html" %}
+</div>
+{% endblock %}

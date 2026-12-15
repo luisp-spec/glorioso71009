@@ -1,0 +1,9 @@
+{% extends "base_public.html" %}
+{% block body %}
+{% include "public/_nav.html" %}
+<main class="site-main container py-4">
+  {% for m in messages %}<div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} alert-dismissible fade show">{{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>{% endfor %}
+  {% block inner %}{% endblock %}
+</main>
+<footer class="public-footer">Sistema académico independiente, no es SIAGIE ni plataforma oficial del MINEDU. La información de estudiantes y docentes no es pública.</footer>
+{% endblock %}

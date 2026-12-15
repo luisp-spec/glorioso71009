@@ -1,0 +1,12 @@
+{% extends "base_panel.html" %}
+{% block title %}Matrículas{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Matrículas</h1>{% if can_write %}<div class="d-flex gap-2"><a class="btn btn-wine btn-sm" href="{% url 'enrollment:quick' %}"><i class="bi bi-lightning-charge"></i> Matrícula rápida (estudiante nuevo)</a><a class="btn btn-outline-secondary btn-sm" href="{% url 'enrollment:create' %}"><i class="bi bi-plus-lg"></i> Estudiante existente</a></div>{% endif %}</div>
+<div class="card-x anim p-3">
+  <form method="get" class="filter-bar"><div class="flex-grow-1" style="min-width:200px"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Estudiante o documento"></div>{% for f in filter_form %}{% if f.name != 'q' %}<div>{{ f }}</div>{% endif %}{% endfor %}<button class="btn btn-wine">Filtrar</button><a class="btn btn-outline-secondary" href="?">Limpiar</a></form>
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Año</th><th>Estudiante</th><th>Sección</th><th>Tipo</th><th>Estado</th><th>Fecha</th><th></th></tr></thead><tbody>
+  {% for e in object_list %}<tr><td>{{ e.academic_year }}</td><td><a href="{% url 'students:student_detail' e.student.pk %}">{{ e.student.full_name }}</a></td><td>{{ e.section.label }}</td><td>{{ e.get_enrollment_type_display }}</td><td>{{ e.get_status_display }}</td><td>{{ e.enrolled_on|date:"d/m/Y" }}</td>
+    <td class="text-end text-nowrap">{% if can_write %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'enrollment:edit' e.pk %}"><i class="bi bi-pencil"></i></a>{% endif %}{% if request.user.role != 'EVALUADOR' %} <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'reports:enrollment_ficha' e.pk %}"><i class="bi bi-file-earmark-pdf"></i></a>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">Sin matrículas.</td></tr>{% endfor %}</tbody></table></div>
+  {% include "core/_pagination.html" %}</div>
+{% endblock %}

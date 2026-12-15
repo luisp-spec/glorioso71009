@@ -1,0 +1,12 @@
+{% extends "base_panel.html" %}
+{% block title %}Préstamos{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Préstamos de biblioteca</h1><div class="d-flex gap-2"><a class="btn btn-outline-secondary btn-sm" href="{% url 'library:book_list' %}">Libros</a>{% if can_write %}<a class="btn btn-wine btn-sm" href="{% url 'library:loan_create' %}"><i class="bi bi-plus-lg"></i> Nuevo préstamo</a>{% endif %}</div></div>
+<div class="card-x p-3"><form method="get" class="filter-bar"><input class="form-control" style="max-width:260px" name="q" value="{{ q }}" placeholder="Libro o estudiante">
+<select class="form-select" name="state" style="max-width:200px"><option value="">Todos</option><option value="open" {% if state == 'open' %}selected{% endif %}>Pendientes</option><option value="overdue" {% if state == 'overdue' %}selected{% endif %}>Vencidos</option><option value="returned" {% if state == 'returned' %}selected{% endif %}>Devueltos</option></select><button class="btn btn-wine">Filtrar</button></form>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Libro</th><th>Estudiante</th><th>Préstamo</th><th>Devolución prevista</th><th>Estado</th><th></th></tr></thead><tbody>
+{% for l in object_list %}<tr><td>{{ l.book.title }}</td><td>{{ l.student.full_name }}</td><td>{{ l.loaned_at|date:"d/m/Y" }}</td><td>{{ l.due_date|date:"d/m/Y" }}</td>
+<td>{% if l.returned_at %}<span class="badge bg-success">Devuelto {{ l.returned_at|date:"d/m" }}</span>{% elif l.is_overdue %}<span class="badge bg-danger">Vencido</span>{% else %}<span class="badge bg-warning text-dark">Pendiente</span>{% endif %}</td>
+<td class="text-end">{% if can_write and not l.returned_at %}<form method="post" action="{% url 'library:loan_return' l.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-success">Registrar devolución</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">Sin préstamos.</td></tr>{% endfor %}</tbody></table></div>{% include "core/_pagination.html" %}</div>
+{% endblock %}

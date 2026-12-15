@@ -1,0 +1,13 @@
+{% extends "portal/_base.html" %}
+{% block title %}Consultas{% endblock %}
+{% block inner %}
+<h1 class="h2 text-wine">Consultas a la institución</h1>
+<div class="row g-4"><div class="col-lg-5"><div class="card-x p-4"><h2 class="h6">Nueva consulta</h2>
+  <form method="post" novalidate>{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  {% for f in form %}<label class="form-label mt-2" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}{% endfor %}
+  <button class="btn btn-wine mt-3">Enviar</button><p class="small text-muted mt-2 mb-0">No incluya datos sensibles de menores en su consulta.</p></form></div></div>
+<div class="col-lg-7"><h2 class="h6">Mis consultas</h2>{% for c in mine %}<div class="card-x p-3 mb-2"><div class="d-flex justify-content-between"><strong>{{ c.subject }}</strong><span class="badge {% if c.status == 'RESPONDIDA' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ c.get_status_display }}</span></div>
+<p class="small mb-1">{{ c.message|linebreaksbr }}</p><small class="text-muted">{{ c.created_at|date:"d/m/Y H:i" }}</small>
+{% if c.response %}<div class="mt-2 p-2 rounded" style="background:var(--ivory)"><strong class="small">Respuesta:</strong><p class="small mb-0">{{ c.response|linebreaksbr }}</p></div>{% endif %}</div>
+{% empty %}<p class="text-muted">Aún no ha enviado consultas.</p>{% endfor %}</div></div>
+{% endblock %}

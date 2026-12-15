@@ -1,0 +1,16 @@
+{% extends "base_public.html" %}
+{% block title %}Ingresar · {{ institution.full_name }}{% endblock %}
+{% block body %}
+<div class="auth-wrap"><div class="auth-card anim">
+  <div class="text-center mb-4"><span class="brand-mark lg"><i class="bi bi-mortarboard-fill"></i></span>
+    <h1 class="h4 mt-3 mb-0">GLORIOSO 71009</h1><small class="text-muted">Sistema integral de gestión académica</small></div>
+  <form method="post" novalidate>{% csrf_token %}
+    {% if form.errors %}<div class="alert alert-danger py-2 small">{% for e in form.non_field_errors %}{{ e }}{% empty %}Revise los datos ingresados.{% endfor %}</div>{% endif %}
+    <label class="form-label" for="id_username">Usuario</label>{{ form.username }}
+    <label class="form-label mt-3" for="id_password">Contraseña</label>{{ form.password }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-wine w-100 mt-4" type="submit">Ingresar</button>
+  </form>
+  <div class="d-flex justify-content-between mt-3 small"><a href="{% url 'accounts:register' %}">Crear cuenta de visitante</a><a href="{% url 'virtual_tour:home' %}">← Inicio</a></div>
+</div></div>
+{% endblock %}

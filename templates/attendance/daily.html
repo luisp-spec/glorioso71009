@@ -1,0 +1,20 @@
+{% extends "base_panel.html" %}
+{% block title %}Asistencia{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Registro de asistencia</h1><a class="btn btn-outline-secondary btn-sm" href="{% url 'attendance:monthly' %}"><i class="bi bi-calendar-month"></i> Reporte mensual</a></div>
+<div class="card-x p-3 mb-3"><form method="get" class="filter-bar">
+  <select class="form-select" name="section" required style="max-width:220px"><option value="">Sección…</option>{% for s in sections %}<option value="{{ s.pk }}" {% if sel_section == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.label }}</option>{% endfor %}</select>
+  <input class="form-control" type="date" name="date" value="{{ date|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" style="max-width:200px"><button class="btn btn-wine">Cargar</button></form></div>
+{% if section %}
+<form method="post">{% csrf_token %}<input type="hidden" name="section" value="{{ section.pk }}"><input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}">
+<div class="card-x p-3"><div class="d-flex justify-content-between mb-2 flex-wrap gap-2"><h2 class="h6 mb-0">{{ section.label }} · {{ date|date:"l d/m/Y" }} <span class="text-muted">({{ registered }} de {{ rows|length }} registrados)</span></h2>
+  {% if can_write %}<div class="btn-group btn-group-sm"><button type="button" class="btn btn-outline-success" data-all="P">Todos asistieron</button></div>{% else %}<span class="badge bg-secondary">Solo lectura</span>{% endif %}</div>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Estudiante</th><th>Estado</th><th>Observación</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.enrollment.student.full_name }}</td><td class="text-nowrap">
+ {% for k,v in statuses %}<div class="form-check form-check-inline"><input class="form-check-input st-radio" type="radio" name="st_{{ r.enrollment.pk }}" id="s{{ r.enrollment.pk }}{{ k }}" value="{{ k }}" {% if r.att.status == k or not r.att and k == 'P' %}checked{% endif %} {% if not can_write %}disabled{% endif %}><label class="form-check-label small" for="s{{ r.enrollment.pk }}{{ k }}">{{ v }}</label></div>{% endfor %}</td>
+ <td><input class="form-control form-control-sm" name="ob_{{ r.enrollment.pk }}" value="{{ r.att.observation|default:'' }}" maxlength="200" {% if not can_write %}disabled{% endif %}></td></tr>
+{% empty %}<tr><td colspan="3" class="text-muted text-center py-3">No hay estudiantes activos en esta sección.</td></tr>{% endfor %}</tbody></table></div>
+{% if can_write and rows %}<button class="btn btn-wine"><i class="bi bi-check2"></i> Guardar asistencia</button>{% endif %}</div></form>
+<script>document.querySelectorAll('[data-all]').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.st-radio[value="'+b.dataset.all+'"]').forEach(function(r){r.checked=true})})});</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base_panel.html" %}
+{% block title %}Notificaciones{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Notificaciones</h1><form method="post">{% csrf_token %}<button class="btn btn-outline-secondary btn-sm">Marcar todas como leídas</button></form></div>
+<div class="card-x p-3">{% for n in items %}<div class="py-2 border-bottom {% if not n.is_read %}fw-semibold{% endif %}"><i class="bi bi-bell{% if not n.is_read %}-fill text-danger{% endif %}"></i> {{ n.title }} — <span class="fw-normal">{{ n.message }}</span> {% if n.url %}<a href="{{ n.url }}">Ver</a>{% endif %}<span class="text-muted small float-end">{{ n.created_at|date:"d/m H:i" }}</span></div>
+{% empty %}<p class="text-muted mb-0">No tiene notificaciones.</p>{% endfor %}</div>
+{% endblock %}

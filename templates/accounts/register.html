@@ -1,0 +1,19 @@
+{% extends "base_public.html" %}
+{% block title %}Solicitar acceso · {{ institution.full_name }}{% endblock %}
+{% block body %}
+<div class="auth-wrap"><div class="auth-card anim" style="max-width:520px">
+  <h1 class="h4">Crear cuenta de visitante</h1>
+  <p class="text-muted small">Con su cuenta podrá hacer <strong>consultas</strong> y solicitar <strong>pre-inscripción</strong>. Registrarse <strong>no</strong> da acceso al sistema académico ni a datos de estudiantes; si es docente o personal podrá pedir acceso después y el administrador lo aprobará.</p>
+  <form method="post" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row g-3">
+    {% for f in form %}<div class="{% if f.name == 'username' or f.name == 'email' %}col-12{% else %}col-md-6{% endif %}">
+      <label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
+      {% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      {% if f.help_text and f.name != 'username' %}<div class="form-text small">{{ f.help_text|safe }}</div>{% endif %}</div>{% endfor %}
+    </div>
+    <button class="btn btn-wine w-100 mt-4" type="submit">Crear cuenta</button>
+  </form>
+  <div class="mt-3 small"><a href="{% url 'accounts:login' %}">← Ya tengo cuenta</a></div>
+</div></div>
+{% endblock %}

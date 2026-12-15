@@ -1,0 +1,10 @@
+{% extends "base_panel.html" %}
+{% block title %}Pre-inscripciones{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Pre-inscripciones web</h1><div class="btn-group btn-group-sm"><a class="btn btn-outline-secondary {% if status == 'PENDIENTE' %}active{% endif %}" href="?status=PENDIENTE">Pendientes</a><a class="btn btn-outline-secondary {% if status == 'ATENDIDA' %}active{% endif %}" href="?status=ATENDIDA">Atendidas</a><a class="btn btn-outline-secondary {% if status == 'RECHAZADA' %}active{% endif %}" href="?status=RECHAZADA">Rechazadas</a></div></div>
+{% for r in items %}<div class="card-x p-3 mb-3"><div class="d-flex justify-content-between flex-wrap gap-2"><div><strong>{{ r.child_paternal }} {{ r.child_maternal }} {{ r.child_first_name }}</strong> · postula a {{ r.desired_grade }}<br>
+<small class="text-muted">Nac. {{ r.child_birth_date|date:"d/m/Y" }} · {{ r.get_child_sex_display }}{% if r.child_doc %} · DNI {{ r.child_doc }}{% endif %}</small><br><small>Apoderado: {{ r.applicant_name }}{% if r.applicant_doc %} ({{ r.applicant_doc }}){% endif %} · Tel. {{ r.phone }}</small>{% if r.notes %}<br><small class="text-muted">{{ r.notes }}</small>{% endif %}</div>
+<div class="text-end"><span class="badge bg-secondary mb-2">{{ r.get_status_display }}</span><br>{% if r.status == 'PENDIENTE' %}<a class="btn btn-wine btn-sm" href="{% url 'enrollment:quick' %}?pre={{ r.pk }}"><i class="bi bi-lightning-charge"></i> Matricular</a>
+<form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="id" value="{{ r.pk }}"><button name="action" value="reject" class="btn btn-outline-danger btn-sm">Rechazar</button></form>{% endif %}</div></div></div>
+{% empty %}<div class="card-x p-4 text-muted">No hay solicitudes en esta vista.</div>{% endfor %}
+{% endblock %}

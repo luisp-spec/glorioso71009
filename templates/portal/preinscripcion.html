@@ -1,0 +1,11 @@
+{% extends "portal/_base.html" %}
+{% block title %}Pre-inscripción{% endblock %}
+{% block inner %}
+<h1 class="h2 text-wine">Solicitud de pre-inscripción</h1>
+<div class="alert alert-info small">Esta solicitud <strong>no es una matrícula</strong>. El personal de la institución revisará los datos y se comunicará con usted para confirmar requisitos y vacante.</div>
+<div class="row g-4"><div class="col-lg-8"><div class="card-x p-4"><form method="post" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="row g-3">{% for f in form %}<div class="{% if f.name == 'notes' %}col-12{% else %}col-md-6{% endif %}"><label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} <span class="text-danger">*</span>{% endif %}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}</div>
+  <button class="btn btn-wine mt-3">Enviar solicitud</button></form></div></div>
+<div class="col-lg-4"><h2 class="h6">Mis solicitudes</h2>{% for r in mine %}<div class="card-x p-3 mb-2 small"><strong>{{ r.child_first_name }} {{ r.child_paternal }}</strong> · {{ r.desired_grade }}<br><span class="badge bg-secondary">{{ r.get_status_display }}</span> <span class="text-muted">{{ r.created_at|date:"d/m/Y" }}</span></div>{% empty %}<p class="text-muted small">Sin solicitudes.</p>{% endfor %}</div></div>
+{% endblock %}

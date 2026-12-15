@@ -1,0 +1,77 @@
+{% extends "base_public.html" %}
+{% load static %}
+{% block head %}<meta name="theme-color" content="#7F1D2D">{% endblock %}
+{% block body %}
+{% include "public/_nav.html" with overlay=True %}
+<section class="hero" id="hero">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="hero-fallback" id="heroFallback" style="background-image:url('{% static 'img/fachada_referencia.jpg' %}')"></div>
+  <div class="hero-shade"></div>
+  <button class="btn btn-sm btn-light skip-btn" id="skipBtn" type="button"><i class="bi bi-skip-forward"></i> Omitir animación</button>
+  <div class="hero-text" id="heroText">
+    <p class="kicker">INSTITUCIÓN EDUCATIVA PRIMARIA</p>
+    <h1>GLORIOSO <span>71009</span></h1>
+    <p class="sub">SANTA LUCÍA — PUNO</p>
+    <div class="hero-actions" id="heroActions">
+      <a class="btn btn-wine btn-lg" href="{% url 'accounts:login' %}"><i class="bi bi-box-arrow-in-right"></i> INGRESAR AL SISTEMA</a>
+      <a class="btn btn-outline-light btn-lg" href="{% url 'virtual_tour:tour' %}"><i class="bi bi-badge-3d"></i> EXPLORAR INSTITUCIÓN</a>
+    </div>
+    <p class="note">Visualización 3D referencial · no es un plano técnico</p>
+  </div>
+  <a href="#info" class="scroll-hint" aria-label="Ver información"><i class="bi bi-chevron-double-down"></i></a>
+</section>
+
+<section id="info" class="info-section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <h2>{{ institution.full_name }}</h2>
+        {% if institution.about %}<p class="lead">{{ institution.about|linebreaksbr }}</p>{% else %}<p class="lead text-muted">Sistema integral de gestión académica de la institución educativa de nivel primaria de {{ institution.locality }}, {{ institution.department }}.</p>{% endif %}
+        {% if institution.mission %}<h3 class="h5 mt-4">Misión</h3><p>{{ institution.mission|linebreaksbr }}</p>{% endif %}
+        {% if institution.vision %}<h3 class="h5">Visión</h3><p>{{ institution.vision|linebreaksbr }}</p>{% endif %}
+        <h3 class="h5 mt-4">Grados que se atienden</h3>
+        <div class="chips">{% for g in grades %}<span>{{ g }}</span>{% endfor %}</div>
+      </div>
+      <div class="col-lg-5"><div class="card-x p-4">
+        <h3 class="h6 text-uppercase text-muted">Datos generales</h3>
+        <dl class="mb-0"><dt>Nivel</dt><dd>{{ institution.level }}</dd><dt>Ubicación</dt><dd>{{ institution.locality }}, provincia de {{ institution.province }}, {{ institution.department }}, {{ institution.country }}</dd>
+        {% if institution.address %}<dt>Dirección</dt><dd>{{ institution.address }}</dd>{% endif %}{% if institution.ugel %}<dt>UGEL</dt><dd>{{ institution.ugel }}</dd>{% endif %}{% if institution.modular_code %}<dt>Código modular</dt><dd>{{ institution.modular_code }}</dd>{% endif %}
+        {% if institution.phone %}<dt>Teléfono</dt><dd>{{ institution.phone }}</dd>{% endif %}{% if institution.email %}<dt>Correo</dt><dd>{{ institution.email }}</dd>{% endif %}</dl>
+        <hr><div class="d-grid gap-2">
+          <a class="btn btn-wine" href="{% url 'accounts:login' %}">Iniciar sesión</a>
+          <a class="btn btn-outline-secondary" href="{% url 'accounts:register' %}">Crear cuenta de visitante</a>
+          <a class="btn btn-outline-secondary" href="{% url 'portal:preinscripcion' %}">Pre-inscripción</a>
+          <a class="btn btn-outline-secondary" href="{% url 'portal:plan' %}">Plano y ubicación</a>
+          <a class="btn btn-outline-secondary" href="{% url 'virtual_tour:tour' %}">Recorrido virtual</a></div>
+        <p class="small text-muted mt-3 mb-0">Cualquier persona puede crear una cuenta de visitante (consultas y pre-inscripción). El acceso al sistema académico lo aprueba el administrador. La información de estudiantes y docentes no es pública.</p>
+      </div></div>
+    </div>
+  </div>
+  <footer class="public-footer">Sistema académico independiente, no es SIAGIE ni plataforma oficial del MINEDU. La reconstrucción 3D es una visualización referencial elaborada a partir de fotografías.</footer>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/three/three.min.js' %}"></script>
+<script src="{% static 'js/school3d.js' %}"></script>
+<script>
+(function(){
+  var hero=document.getElementById('hero'), text=document.getElementById('heroText'), actions=document.getElementById('heroActions'),
+      fb=document.getElementById('heroFallback'), skipBtn=document.getElementById('skipBtn');
+  function reveal(){ text.classList.add('show'); actions.classList.add('show'); skipBtn.classList.add('d-none'); }
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var seen=false; try{ seen = sessionStorage.getItem('introSeen')==='1'; }catch(e){}
+  var scene = window.GloriosoScene && GloriosoScene.start({
+    canvas: document.getElementById('heroCanvas'), mode:'intro',
+    onFallback: function(){ fb.classList.add('on'); reveal(); }
+  });
+  if(!scene){ fb.classList.add('on'); reveal(); return; }
+  function done(){ try{sessionStorage.setItem('introSeen','1')}catch(e){} reveal(); }
+  if(reduce || seen){ scene.skip(); done(); return; }
+  var shownTitle=false;
+  scene.playIntro(done, function(u){ if(u>0.55 && !shownTitle){ shownTitle=true; text.classList.add('show'); } if(u>0.82){ actions.classList.add('show'); } });
+  skipBtn.addEventListener('click', function(){ scene.skip(); done(); });
+  // pausa el render cuando el visitante baja a la información
+  new IntersectionObserver(function(e){ e[0].isIntersecting ? scene.resume() : scene.pause(); }).observe(hero);
+})();
+</script>
+{% endblock %}

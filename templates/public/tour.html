@@ -1,0 +1,61 @@
+{% extends "base_public.html" %}
+{% load static %}
+{% block title %}Recorrido virtual · {{ institution.full_name }}{% endblock %}
+{% block body %}
+<div class="tour">
+  <div class="tour-stage" id="stage"><canvas id="tourCanvas" aria-label="Recorrido virtual tridimensional de la institución"></canvas><div id="markers" class="markers"></div>
+    <div class="tour-nowebgl d-none" id="noWebgl"><img src="{% static 'img/fachada_referencia.jpg' %}" alt="Fachada de la institución"><p>Su dispositivo no admite gráficos 3D (WebGL). Se muestra la fotografía de referencia.</p></div>
+    <div class="tour-bar">
+      <a class="btn btn-sm btn-light" href="{% url 'virtual_tour:home' %}"><i class="bi bi-house"></i> Inicio</a>
+      <button class="btn btn-sm btn-light" id="aerialBtn" type="button"><i class="bi bi-arrow-up-circle"></i> Vista aérea</button>
+      <button class="btn btn-sm btn-light" id="walkBtn" type="button"><i class="bi bi-person-walking"></i> Caminar</button>
+      <button class="btn btn-sm btn-warning d-none" id="exitBtn" type="button"><i class="bi bi-box-arrow-left"></i> <span id="exitLabel">Salir</span></button>
+      <a class="btn btn-sm btn-wine" href="{% url 'accounts:login' %}">Ingresar al sistema</a>
+    </div>
+    <div class="tour-badge d-none" id="conceptBadge"><i class="bi bi-exclamation-triangle"></i> Ambiente conceptual: no es una reproducción exacta del real</div>
+    <div class="tour-help" id="helpText"><i class="bi bi-info-circle"></i> Arrastre para girar · rueda o pellizco para acercar · toque un número para ir a ese lugar</div>
+    <div class="tour-fade" id="fade"></div>
+  </div>
+  <aside class="tour-side" aria-label="Puntos del recorrido">
+    <h1 class="h5">Recorrido virtual</h1>
+    <p class="small text-muted">Visualización 3D <strong>referencial</strong>, elaborada a partir de dos fotografías. No es un plano técnico. Los ambientes interiores son representaciones conceptuales.</p>
+    <div id="info" class="tour-info"><h2 class="h6" id="infoTitle">Seleccione un punto</h2><p class="small mb-1" id="infoText">Toque un marcador en la escena o elija un ambiente de la lista.</p><span class="badge bg-warning text-dark d-none" id="infoBadge">Representación conceptual</span>
+      <button class="btn btn-sm btn-wine mt-2 d-none" id="enterBtn" type="button"><i class="bi bi-door-open"></i> Entrar al ambiente</button></div>
+    <ul class="list-unstyled tour-list" id="pointList"></ul>
+    <p class="small text-muted mb-0"><strong>Caminar:</strong> W A S D o flechas para moverse, arrastrar para mirar, Shift para correr. En celular, arrastre para mirar y use los botones del sistema para moverse entre puntos.</p>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/three/three.min.js' %}"></script>
+<script src="{% static 'js/school3d.js' %}"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)}, current=null;
+  var scene=GloriosoScene.start({canvas:$('tourCanvas'),mode:'tour',
+    onFallback:function(){$('noWebgl').classList.remove('d-none');$('markers').remove();},
+    onView:function(v){
+      $('exitBtn').classList.toggle('d-none', v==='orbit'); $('exitLabel').textContent = v==='room' ? 'Salir del ambiente' : 'Salir del modo caminar';
+      $('walkBtn').classList.toggle('d-none', v!=='orbit'); $('conceptBadge').classList.toggle('d-none', v!=='room');
+      $('helpText').innerHTML = v==='orbit' ? '<i class="bi bi-info-circle"></i> Arrastre para girar · rueda o pellizco para acercar · toque un número para ir a ese lugar'
+        : '<i class="bi bi-info-circle"></i> Arrastre para mirar · W A S D / flechas para moverse · Shift para correr';
+    }});
+  function fadeThen(fn){ var f=$('fade'); f.classList.add('on'); setTimeout(function(){ fn(); setTimeout(function(){ f.classList.remove('on'); },120); },320); }
+  fetch("{% url 'virtual_tour:points' %}").then(function(r){return r.json()}).then(function(d){
+    var list=$('pointList'), t=$('infoTitle'), x=$('infoText'), b=$('infoBadge'), eb=$('enterBtn');
+    function show(p){ current=p; t.textContent=p.title; x.textContent=p.description; b.classList.toggle('d-none',!p.conceptual);
+      var room = scene && scene.spots[p.key] && scene.spots[p.key].room; eb.classList.toggle('d-none', !room); }
+    d.points.forEach(function(p){ var li=document.createElement('li'), btn=document.createElement('button'); btn.type='button'; btn.className='btn btn-sm w-100 text-start';
+      btn.innerHTML='<span class="n">'+p.order+'</span> '+p.title+(p.conceptual?' <small class="text-muted">· conceptual</small>':'');
+      btn.addEventListener('click',function(){ show(p); if(scene){ var s=scene.spots[p.key]; if(s) scene.flyTo(s.cam,s.tgt); } }); li.appendChild(btn); list.appendChild(li); });
+    if(scene) scene.buildMarkers(d.points, $('markers'), show);
+  });
+  if(scene){
+    $('aerialBtn').addEventListener('click',function(){scene.aerial();});
+    $('walkBtn').addEventListener('click',function(){ fadeThen(function(){ scene.walk(true); }); });
+    $('exitBtn').addEventListener('click',function(){ fadeThen(function(){ if(scene.view()==='room') scene.exitRoom(); else scene.walk(false); }); });
+    $('enterBtn').addEventListener('click',function(){ var s=current && scene.spots[current.key]; if(s && s.room) fadeThen(function(){ scene.enterRoom(s.room); }); });
+  } else { $('aerialBtn').disabled=true; $('walkBtn').disabled=true; }
+})();
+</script>
+{% endblock %}

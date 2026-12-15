@@ -1,0 +1,43 @@
+{% extends "base_panel.html" %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Panel principal</h1><p class="text-muted mb-0">Año escolar {{ year|default:"sin configurar" }} · datos en tiempo real de la base de datos</p></div>{% if request.user.role == 'SUPERADMIN' or request.user.role == 'DIRECTOR' or request.user.role == 'ADMINISTRATIVO' %}<a class="btn btn-wine" href="{% url 'enrollment:quick' %}"><i class="bi bi-lightning-charge"></i> Matricular estudiante</a>{% endif %}</div>
+{% for a in alerts %}<div class="alert alert-warning py-2"><i class="bi bi-exclamation-triangle"></i> {{ a }}</div>{% endfor %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3"><div class="stat anim"><i class="bi bi-person-vcard"></i><span class="num" data-count="{{ stats.students }}">{{ stats.students }}</span><small>Estudiantes</small></div></div>
+  <div class="col-6 col-xl-3"><div class="stat anim"><i class="bi bi-person-badge"></i><span class="num" data-count="{{ stats.teachers }}">{{ stats.teachers }}</span><small>Docentes</small></div></div>
+  <div class="col-6 col-xl-3"><div class="stat anim"><i class="bi bi-grid-3x3-gap"></i><span class="num" data-count="{{ stats.sections }}">{{ stats.sections }}</span><small>Secciones</small></div></div>
+  <div class="col-6 col-xl-3"><div class="stat anim"><i class="bi bi-journal-check"></i><span class="num" data-count="{{ stats.enrollments }}">{{ stats.enrollments }}</span><small>Matrículas del año</small></div></div>
+  <div class="col-6 col-xl-3"><div class="stat anim"><i class="bi bi-check-circle"></i><span class="num">{{ stats.present }}</span><small>Asistieron hoy</small></div></div>
+  <div class="col-6 col-xl-3"><div class="stat anim"><i class="bi bi-x-circle"></i><span class="num">{{ stats.absent }}</span><small>Inasistencias hoy</small></div></div>
+  <div class="col-6 col-xl-3"><div class="stat anim"><i class="bi bi-percent"></i><span class="num">{% if stats.att_pct is not None %}{{ stats.att_pct }}%{% else %}—{% endif %}</span><small>Asistencia de hoy</small></div></div>
+  <div class="col-6 col-xl-3"><div class="stat anim"><i class="bi bi-clipboard-check"></i><span class="num">{{ stats.registered }}</span><small>Registros de hoy</small></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card-x anim p-3"><h2 class="h6">Estudiantes por grado</h2><div class="chart-box"><canvas id="chGrades"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card-x anim p-3"><h2 class="h6">Asistencia (% últimos 14 días)</h2><div class="chart-box"><canvas id="chAtt"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card-x anim p-3"><h2 class="h6">Estudiantes por sección</h2><div class="chart-box"><canvas id="chSections"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card-x anim p-3"><h2 class="h6">Niveles de logro registrados</h2><div class="chart-box"><canvas id="chLevels"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card-x anim p-3"><h2 class="h6">Próximos eventos</h2>
+    {% for e in events %}<div class="d-flex gap-3 py-2 border-bottom"><span class="badge bg-wine align-self-start">{{ e.date|date:"d M" }}</span><span>{{ e.title }}</span></div>{% empty %}<p class="text-muted small mb-0">No hay eventos próximos.</p>{% endfor %}</div></div>
+  {% if recent %}<div class="col-lg-6"><div class="card-x anim p-3"><h2 class="h6">Actividad reciente</h2>
+    {% for l in recent %}<div class="small py-1 border-bottom"><strong>{{ l.user.username|default:"sistema" }}</strong> · {{ l.action }} · {{ l.object_repr|default:l.detail|truncatechars:50 }} <span class="text-muted float-end">{{ l.created_at|date:"d/m H:i" }}</span></div>{% endfor %}</div></div>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script>
+<script>
+(function(){
+  var css=getComputedStyle(document.documentElement), wine=css.getPropertyValue('--wine').trim()||'#7F1D2D', red=css.getPropertyValue('--red').trim()||'#A83243';
+  function empty(id){var c=document.getElementById(id);c.parentElement.innerHTML='<p class="text-muted small text-center mt-5">Sin datos registrados todavía.</p>';}
+  fetch("{% url 'core:dashboard_data' %}",{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(d){
+    var opt={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}};
+    function bar(id,o,color){ if(!o.data.length) return empty(id); new Chart(document.getElementById(id),{type:'bar',data:{labels:o.labels,datasets:[{data:o.data,backgroundColor:color,borderRadius:6}]},options:opt}); }
+    bar('chGrades',d.grades,wine); bar('chSections',d.sections,red);
+    if(d.attendance.data.some(function(v){return v!==null})) new Chart(document.getElementById('chAtt'),{type:'line',data:{labels:d.attendance.labels,datasets:[{data:d.attendance.data,borderColor:wine,backgroundColor:'rgba(127,29,45,.12)',fill:true,tension:.3,spanGaps:true}]},options:Object.assign({},opt,{scales:{y:{min:0,max:100}}})}); else empty('chAtt');
+    if(d.levels.data.some(function(v){return v>0})) new Chart(document.getElementById('chLevels'),{type:'doughnut',data:{labels:d.levels.labels,datasets:[{data:d.levels.data,backgroundColor:['#2e7d5b','#7F1D2D','#d9a61e','#6b7280']}]},options:{responsive:true,maintainAspectRatio:false}}); else empty('chLevels');
+  });
+})();
+</script>
+{% endblock %}

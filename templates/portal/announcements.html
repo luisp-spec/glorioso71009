@@ -1,0 +1,8 @@
+{% extends "portal/_base.html" %}{% load ui %}
+{% block title %}Anuncios · {{ institution.full_name }}{% endblock %}
+{% block inner %}
+<h1 class="h2 text-wine mb-3">Anuncios y noticias</h1>
+<div class="row g-3">{% for a in object_list %}<div class="col-md-6 col-lg-4"><a class="card-x p-3 h-100 d-block link-card" href="{% url 'portal:announcement' a.pk %}"><small class="text-muted">{{ a.published_on|date:"d \d\e F \d\e Y" }}</small><h2 class="h5 mt-1">{{ a.title }}</h2><p class="small text-muted mb-0">{{ a.body|truncatechars:140 }}</p></a></div>
+{% empty %}<div class="col-12"><div class="card-x p-4 text-muted">Aún no hay anuncios publicados.</div></div>{% endfor %}</div>
+{% include "core/_pagination.html" %}
+{% endblock %}

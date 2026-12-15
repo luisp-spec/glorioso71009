@@ -1,0 +1,18 @@
+<nav class="site-nav {% if overlay %}overlay{% endif %}" aria-label="Navegación del sitio">
+  <a class="site-brand" href="{% url 'virtual_tour:home' %}"><span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span><span>GLORIOSO <b>71009</b></span></a>
+  <button class="site-toggle d-lg-none" type="button" aria-label="Menú" onclick="document.getElementById('siteLinks').classList.toggle('open')"><i class="bi bi-list"></i></button>
+  <div class="site-links" id="siteLinks">
+    <a href="{% url 'virtual_tour:home' %}#info">Nosotros</a>
+    <a href="{% url 'portal:announcements' %}">Anuncios</a>
+    <a href="{% url 'portal:plan' %}">Plano y ubicación</a>
+    <a href="{% url 'virtual_tour:tour' %}">Recorrido 3D</a>
+    <a href="{% url 'portal:consultas' %}">Consultas</a>
+    <a href="{% url 'portal:preinscripcion' %}">Pre-inscripción</a>
+    {% if request.user.is_authenticated %}
+      <a class="btn btn-sm btn-light" href="{% url 'core:dashboard' %}"><i class="bi bi-person-circle"></i> {{ request.user.display_name|truncatechars:16 }}</a>
+    {% else %}
+      <a class="btn btn-sm btn-outline-light" href="{% url 'accounts:register' %}">Crear cuenta</a>
+      <a class="btn btn-sm btn-light" href="{% url 'accounts:login' %}">Ingresar</a>
+    {% endif %}
+  </div>
+</nav>

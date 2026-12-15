@@ -1,0 +1,13 @@
+{% extends "base_panel.html" %}
+{% block title %}Auditoría{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Auditoría</h1></div>
+<div class="card-x p-3">
+<form class="filter-bar" method="get"><input class="form-control" style="max-width:260px" name="q" value="{{ q }}" placeholder="Objeto o usuario">
+<select class="form-select" style="max-width:220px" name="action"><option value="">Todas las acciones</option>{% for a in actions %}<option {% if a == action %}selected{% endif %}>{{ a }}</option>{% endfor %}</select><button class="btn btn-wine">Filtrar</button></form>
+<div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Objeto</th><th>Detalle / cambios</th><th>IP</th></tr></thead><tbody>
+{% for l in object_list %}<tr><td class="text-nowrap">{{ l.created_at|date:"d/m/Y H:i" }}</td><td>{{ l.user.username|default:"—" }}</td><td><span class="badge bg-wine">{{ l.action }}</span></td><td>{{ l.object_repr|truncatechars:50 }}<br><small class="text-muted">{{ l.model_name }}</small></td>
+<td class="small">{{ l.detail }}{% for k,v in l.changes.items %}<div><code>{{ k }}</code>: {{ v.antes }} → {{ v.despues }}</div>{% endfor %}</td><td class="small">{{ l.ip|default:"" }}</td></tr>
+{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">Sin registros.</td></tr>{% endfor %}</tbody></table></div>
+{% include "core/_pagination.html" %}</div>
+{% endblock %}

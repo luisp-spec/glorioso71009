@@ -1,0 +1,11 @@
+{% extends "base_panel.html" %}
+{% load ui %}
+{% block title %}Mi familia{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Portal familiar</h1></div>
+{% for it in items %}<div class="card-x anim p-3 mb-3"><h2 class="h5">{{ it.student.full_name }} <small class="text-muted">· {{ it.relationship }}</small></h2>
+<p class="small mb-2">{% if it.enrollment %}Matrícula {{ it.enrollment.academic_year }} · {{ it.enrollment.section.label }}{% endif %}</p>
+<div class="d-flex gap-2 flex-wrap mb-2 small"><span class="badge bg-success">Asistió {{ it.att.P }}</span><span class="badge bg-warning text-dark">Tardanza {{ it.att.T }}</span><span class="badge bg-danger">Faltó {{ it.att.F }}</span><span class="badge bg-info text-dark">Justificada {{ it.att.J }}</span></div>
+<table class="table table-sm mb-0"><tbody>{% for ev in it.evaluations %}<tr><td>{{ ev.period.name }}</td><td>{{ ev.competency.area.name }}</td><td class="small">{{ ev.competency.name|truncatechars:70 }}</td><td><span class="badge bg-{{ ev.level|level_badge }}">{{ ev.level }}</span></td></tr>{% empty %}<tr><td class="text-muted">Sin evaluaciones.</td></tr>{% endfor %}</tbody></table></div>
+{% empty %}<div class="card-x p-4 text-muted">No hay estudiantes vinculados a su cuenta. Consulte en la institución.</div>{% endfor %}
+{% endblock %}

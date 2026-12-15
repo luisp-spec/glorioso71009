@@ -1,0 +1,24 @@
+{% extends "base_panel.html" %}
+{% load ui %}
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ student.full_name }} {% if not student.is_active %}<span class="badge bg-secondary fs-6">Baja</span>{% endif %}</h1>
+  <div class="d-flex gap-2 flex-wrap"><a class="btn btn-outline-secondary btn-sm" href="{% url 'students:student_list' %}"><i class="bi bi-arrow-left"></i> Volver</a>
+  {% if request.user.role != 'EVALUADOR' and request.user.role != 'DOCENTE' %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'reports:student_ficha' student.pk %}" target="_blank"><i class="bi bi-file-earmark-pdf"></i> Ficha PDF</a>{% endif %}
+  {% if can_write %}<a class="btn btn-wine btn-sm" href="{% url 'students:student_edit' student.pk %}"><i class="bi bi-pencil"></i> Editar</a>
+    {% if student.is_active %}<a class="btn btn-outline-danger btn-sm" href="{% url 'students:student_delete' student.pk %}">Dar de baja</a>{% else %}<form method="post" action="{% url 'students:student_restore' student.pk %}">{% csrf_token %}<button class="btn btn-outline-success btn-sm">Restaurar</button></form>{% endif %}{% endif %}</div></div>
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card-x anim p-3 text-center">
+    {% if student.photo %}<img class="photo" src="{{ student.photo.url }}" alt="Fotografía">{% else %}<span class="avatar xl">{{ student.first_name|slice:":1" }}</span>{% endif %}
+    <dl class="text-start mt-3 mb-0 small"><dt>Documento</dt><dd>{{ student.doc_type }} {{ student.doc_number }}</dd><dt>Nacimiento</dt><dd>{{ student.birth_date|date:"d/m/Y" }} ({{ student.age }} años)</dd><dt>Sexo</dt><dd>{{ student.get_sex_display }}</dd><dt>Dirección</dt><dd>{{ student.address|default:"—" }}</dd><dt>Teléfono</dt><dd>{{ student.phone|default:"—" }}</dd></dl></div></div>
+  <div class="col-lg-8">
+    <div class="card-x anim p-3 mb-3"><div class="d-flex justify-content-between"><h2 class="h6">Matrículas</h2>{% if can_write %}<a class="small" href="{% url 'enrollment:create' %}?student={{ student.pk }}">+ Matricular</a>{% endif %}</div>
+      <table class="table table-sm mb-0"><tbody>{% for e in enrollments %}<tr><td>{{ e.academic_year }}</td><td>{{ e.section.label }}</td><td>{{ e.get_enrollment_type_display }}</td><td>{{ e.get_status_display }}</td><td class="text-end">{% if request.user.role != 'EVALUADOR' and request.user.role != 'DOCENTE' %}<a class="small" href="{% url 'reports:enrollment_ficha' e.pk %}" target="_blank">Ficha</a>{% endif %}</td></tr>{% empty %}<tr><td class="text-muted">Sin matrículas.</td></tr>{% endfor %}</tbody></table></div>
+    <div class="card-x anim p-3 mb-3"><div class="d-flex justify-content-between"><h2 class="h6">Apoderados</h2>{% if can_write %}<a class="small" href="{% url 'guardians:link' student.pk %}">+ Vincular</a>{% endif %}</div>
+      {% for l in guardians %}<div class="d-flex justify-content-between py-1 border-bottom small"><span>{{ l.guardian.full_name }} · {{ l.get_relationship_display }}{% if l.is_primary %} <span class="badge bg-wine">principal</span>{% endif %} · {{ l.guardian.phone|default:"sin teléfono" }}</span>
+        {% if can_write %}<form method="post" action="{% url 'guardians:unlink' l.pk %}">{% csrf_token %}<button class="btn btn-link btn-sm text-danger p-0">quitar</button></form>{% endif %}</div>{% empty %}<p class="text-muted small mb-0">Sin apoderados vinculados.</p>{% endfor %}</div>
+    <div class="card-x anim p-3 mb-3"><h2 class="h6">Asistencia acumulada</h2><div class="d-flex gap-3 small flex-wrap"><span class="badge bg-success">Asistió {{ att_summary.P }}</span><span class="badge bg-warning text-dark">Tardanza {{ att_summary.T }}</span><span class="badge bg-danger">Faltó {{ att_summary.F }}</span><span class="badge bg-info text-dark">Justificada {{ att_summary.J }}</span></div></div>
+    <div class="card-x anim p-3"><h2 class="h6">Historial de evaluaciones</h2><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Año</th><th>Periodo</th><th>Área</th><th>Competencia</th><th>Nivel</th></tr></thead><tbody>
+      {% for ev in evaluations %}<tr><td>{{ ev.enrollment.academic_year }}</td><td>{{ ev.period.name }}</td><td>{{ ev.competency.area.name }}</td><td class="small">{{ ev.competency.name|truncatechars:60 }}</td><td><span class="badge bg-{{ ev.level|level_badge }}">{{ ev.level }}</span></td></tr>{% empty %}<tr><td colspan="5" class="text-muted">Sin evaluaciones registradas.</td></tr>{% endfor %}</tbody></table></div></div>
+  </div></div>
+{% endblock %}

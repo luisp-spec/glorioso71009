@@ -1,0 +1,17 @@
+{% extends "base_panel.html" %}
+{% block title %}Gestión académica{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Gestión académica</h1></div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><a class="card-x anim p-3 d-block link-card" href="{% url 'academics:year_list' %}"><i class="bi bi-calendar3"></i> Años escolares</a></div>
+  <div class="col-md-4"><a class="card-x anim p-3 d-block link-card" href="{% url 'academics:period_list' %}"><i class="bi bi-hourglass-split"></i> Periodos académicos</a></div>
+  <div class="col-md-4"><a class="card-x anim p-3 d-block link-card" href="{% url 'academics:section_list' %}"><i class="bi bi-grid-3x3-gap"></i> Secciones</a></div>
+  <div class="col-md-4"><a class="card-x anim p-3 d-block link-card" href="{% url 'academics:area_list' %}"><i class="bi bi-collection"></i> Áreas curriculares</a></div>
+  <div class="col-md-4"><a class="card-x anim p-3 d-block link-card" href="{% url 'academics:competency_list' %}"><i class="bi bi-bullseye"></i> Competencias</a></div>
+  <div class="col-md-4"><a class="card-x anim p-3 d-block link-card" href="{% url 'teachers:assignment_list' %}"><i class="bi bi-person-lines-fill"></i> Asignaciones docentes</a></div>
+</div>
+<div class="card-x p-3"><h2 class="h6">Áreas y competencias cargadas</h2>
+<p class="small text-muted">Estructura base del Currículo Nacional (editable). Verifíquela con la versión vigente del MINEDU. La evaluación es cualitativa (AD, A, B, C) y no se promedia numéricamente.</p>
+{% for a in areas %}<details class="mb-1"><summary><strong>{{ a.name }}</strong> <span class="text-muted small">({{ a.competencies.count }} competencias)</span></summary><ul class="small">{% for c in a.competencies.all %}<li>{{ c.name }}</li>{% endfor %}</ul></details>
+{% empty %}<p class="text-muted">Aún no hay áreas. Ejecute <code>python manage.py seed_curriculum</code>.</p>{% endfor %}</div>
+{% endblock %}

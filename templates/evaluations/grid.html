@@ -1,0 +1,22 @@
+{% extends "base_panel.html" %}
+{% load ui %}
+{% block title %}Evaluaciones{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Evaluación por competencias</h1><p class="text-muted mb-0 small">Escala cualitativa AD · A · B · C. No se calculan promedios numéricos.</p></div></div>
+<div class="card-x p-3 mb-3"><form method="get" class="filter-bar">
+  <select class="form-select" name="section" required style="max-width:200px"><option value="">Sección…</option>{% for s in sections %}<option value="{{ s.pk }}" {% if sel.section == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.label }}</option>{% endfor %}</select>
+  <select class="form-select" name="period" required style="max-width:200px"><option value="">Periodo…</option>{% for p in periods %}<option value="{{ p.pk }}" {% if sel.period == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select>
+  <select class="form-select" name="area" required style="max-width:280px"><option value="">Área…</option>{% for a in areas %}<option value="{{ a.pk }}" {% if sel.area == a.pk|stringformat:"s" %}selected{% endif %}>{{ a.name }}</option>{% endfor %}</select>
+  <button class="btn btn-wine">Cargar</button></form></div>
+{% if rows %}
+<form method="post">{% csrf_token %}
+<input type="hidden" name="section" value="{{ section.pk }}"><input type="hidden" name="period" value="{{ period.pk }}"><input type="hidden" name="area" value="{{ area.pk }}">
+<div class="card-x p-3"><div class="d-flex justify-content-between mb-2"><h2 class="h6 mb-0">{{ section.label }} · {{ area.name }} · {{ period.name }}</h2>{% if not can_edit %}<span class="badge bg-secondary">Solo lectura</span>{% endif %}</div>
+<div class="table-responsive"><table class="table align-middle grid-table"><thead><tr><th>Estudiante</th>{% for c in comps %}<th class="small" style="min-width:150px">{{ c.name|truncatechars:70 }}</th>{% endfor %}<th style="min-width:220px">Conclusión descriptiva</th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="text-nowrap">{{ r.enrollment.student.full_name }}</td>
+ {% for c, lv in r.cells %}<td><select name="lv_{{ r.enrollment.pk }}_{{ c.pk }}" class="form-select form-select-sm" {% if not can_edit %}disabled{% endif %}><option value="">—</option>{% for k,v in levels %}<option value="{{ k }}" {% if lv == k %}selected{% endif %}>{{ k }}</option>{% endfor %}</select></td>{% endfor %}
+ <td><textarea name="cc_{{ r.enrollment.pk }}" rows="1" class="form-control form-control-sm" {% if not can_edit %}disabled{% endif %}>{{ r.conclusion }}</textarea></td></tr>{% endfor %}</tbody></table></div>
+<p class="small text-muted mb-2">AD: logro destacado · A: logro esperado · B: en proceso · C: en inicio</p>
+{% if can_edit %}<button class="btn btn-wine"><i class="bi bi-check2"></i> Guardar evaluaciones</button>{% endif %}</div></form>
+{% elif sel.section %}<div class="alert alert-info">No hay estudiantes activos en la selección o no tiene acceso a esa sección.</div>{% endif %}
+{% endblock %}

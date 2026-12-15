@@ -1,0 +1,10 @@
+{% extends "base_panel.html" %}
+{% block title %}Respaldo{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Copia de seguridad</h1></div>
+<div class="card-x p-4" style="max-width:720px">
+  <p>Descarga un archivo JSON con <strong>todos los datos</strong> del sistema (incluye datos personales de menores): guárdelo en un lugar seguro y no lo comparta.</p>
+  <p class="small text-muted">Para restaurar en una instalación vacía: <code>python manage.py migrate</code> y luego <code>python manage.py loaddata archivo.json</code>. En el plan gratuito de hosting no hay respaldos automáticos garantizados: haga copias periódicas.</p>
+  <form method="post">{% csrf_token %}<button class="btn btn-wine"><i class="bi bi-download"></i> Descargar respaldo</button></form>
+</div>
+{% endblock %}

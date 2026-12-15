@@ -1,0 +1,47 @@
+{% extends "portal/_base.html" %}{% load static %}
+{% block title %}Plano y ubicación · {{ institution.full_name }}{% endblock %}
+{% block inner %}
+<h1 class="h2 text-wine">Plano referencial y ubicación</h1>
+<p class="text-muted">Esquema <strong>referencial</strong> elaborado a partir de una vista aérea: no es un plano técnico ni está a escala. Toque un ambiente para ver información.</p>
+<div class="row g-4">
+  <div class="col-lg-8"><div class="card-x p-2">
+<svg id="planSvg" viewBox="-54 -36 104 74" class="plan-svg" role="img" aria-label="Plano referencial de la institución">
+  <rect x="-54" y="-36" width="104" height="74" fill="#dcd8c4"/>
+  <rect x="-52" y="-36" width="12" height="74" fill="#55575c"/><line x1="-46" y1="-36" x2="-46" y2="38" stroke="#e0b92a" stroke-width=".5" stroke-dasharray="3 3"/>
+  <rect x="-40" y="-36" width="4" height="74" fill="#b9b5ab"/><text x="-46" y="0" font-size="3" fill="#ddd" text-anchor="middle" transform="rotate(-90 -46 0)">CALLE</text>
+  <rect x="-36" y="-34" width="70" height="68" fill="none" stroke="#8b7f6a" stroke-width=".6" stroke-dasharray="2 1"/>
+  <rect x="-18" y="-18" width="36" height="36" fill="#a9a59d"/>
+  <g class="zone" data-key="fachada"><rect x="-30" y="-28" width="12" height="40" fill="#b5523b"/><rect x="-30" y="16" width="12" height="8" fill="#b5523b"/><rect x="-30" y="12" width="12" height="4" fill="#d8c18a"/></g>
+  <g class="zone" data-key="aulas"><rect x="-18" y="-28" width="26" height="10" fill="#c1634a"/></g>
+  <g class="zone" data-key="direccion"><rect x="-18" y="-28" width="9" height="10" fill="#9c3f2e"/></g>
+  <g class="zone" data-key="sala_profesores"><rect x="18" y="-6" width="10" height="34" fill="#c1634a"/></g>
+  <g class="zone" data-key="biblioteca"><rect x="-4" y="18" width="14" height="10" fill="#9c3f2e"/></g>
+  <g class="zone" data-key="areas_comunes"><rect x="-18" y="18" width="14" height="10" fill="#c1634a"/><rect x="10" y="20" width="8" height="8" fill="#c1634a"/></g>
+  <g class="zone" data-key="patio"><rect x="-18" y="-18" width="36" height="36" fill="transparent"/></g>
+  <g class="zone" data-key="cancha"><rect x="-13" y="-7" width="26" height="14" fill="#4f6e9b" stroke="#fff" stroke-width=".4"/><rect x="-13" y="-2.5" width="5.8" height="5" fill="#c9632f"/><rect x="7.2" y="-2.5" width="5.8" height="5" fill="#c9632f"/><circle cx="0" cy="0" r="1.8" fill="none" stroke="#fff" stroke-width=".3"/></g>
+  <g class="zone" data-key="acceso"><rect x="-37.2" y="12.4" width="2.4" height="4.2" fill="#d8a41c"/><text x="-28" y="30" font-size="2.6" fill="#333">Acceso</text></g>
+  <g font-size="2.2" fill="#fff" text-anchor="middle" pointer-events="none"><text x="-24" y="-3" transform="rotate(-90 -24 -3)">Fachada principal</text><text x="-5" y="-22.5">Aulas</text><text x="23" y="11" transform="rotate(-90 23 11)">Sala de profesores</text><text x="3" y="24">Biblioteca</text><text x="-11" y="24">Áreas comunes</text></g>
+  <g transform="translate(40,-26)"><circle r="4" fill="#fff" stroke="#333" stroke-width=".3"/><path d="M0 -3 L1.4 1 L0 0.2 L-1.4 1Z" fill="#7F1D2D"/><text y="-4.8" font-size="2.6" text-anchor="middle">N</text></g>
+</svg>
+  </div>
+  <p class="small text-muted mt-2">Los ambientes interiores (aulas, dirección, biblioteca, sala de profesores) son ubicaciones conceptuales.</p></div>
+  <div class="col-lg-4">
+    <div class="card-x p-3 mb-3" id="zoneInfo"><h2 class="h6" id="zTitle">Seleccione un ambiente</h2><p class="small mb-2" id="zText">Toque una zona del plano.</p><span class="badge bg-warning text-dark d-none" id="zBadge">Conceptual</span></div>
+    <a class="btn btn-wine w-100 mb-2" href="{% url 'virtual_tour:tour' %}"><i class="bi bi-badge-3d"></i> Ver en el recorrido 3D</a>
+    <div class="card-x p-3"><h2 class="h6">Ubicación</h2>
+      <p class="small mb-2">{{ inst.locality }}, provincia de {{ inst.province }}, {{ inst.department }}, {{ inst.country }}.{% if inst.address %}<br>{{ inst.address }}{% endif %}</p>
+      {% if has_map %}<iframe title="Mapa" class="w-100 rounded" height="220" loading="lazy" referrerpolicy="no-referrer" src="https://www.openstreetmap.org/export/embed.html?bbox={{ inst.longitude|stringformat:'f' }}%2C{{ inst.latitude|stringformat:'f' }}%2C{{ inst.longitude|stringformat:'f' }}%2C{{ inst.latitude|stringformat:'f' }}&amp;layer=mapnik&amp;marker={{ inst.latitude|stringformat:'f' }}%2C{{ inst.longitude|stringformat:'f' }}"></iframe>
+      <a class="small" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat={{ inst.latitude|stringformat:'f' }}&amp;mlon={{ inst.longitude|stringformat:'f' }}#map=18/{{ inst.latitude|stringformat:'f' }}/{{ inst.longitude|stringformat:'f' }}">Abrir mapa</a>
+      {% else %}<p class="small text-muted mb-0">El mapa se mostrará cuando la institución configure sus coordenadas.</p>{% endif %}</div>
+  </div>
+</div>
+<script>
+(function(){
+  var data={ {% for p in points %}"{{ p.key }}":{t:"{{ p.title|escapejs }}",d:"{{ p.description|escapejs }}",c:{{ p.is_conceptual|yesno:"true,false" }}},{% endfor %} };
+  document.querySelectorAll('.zone').forEach(function(z){ z.setAttribute('tabindex','0'); z.setAttribute('role','button');
+    function pick(){ var p=data[z.dataset.key]; if(!p) return; document.getElementById('zTitle').textContent=p.t; document.getElementById('zText').textContent=p.d; document.getElementById('zBadge').classList.toggle('d-none',!p.c);
+      document.querySelectorAll('.zone').forEach(function(o){o.classList.remove('sel')}); z.classList.add('sel'); }
+    z.addEventListener('click',pick); z.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();} }); });
+})();
+</script>
+{% endblock %}

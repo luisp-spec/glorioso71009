@@ -1,0 +1,6 @@
+{% extends "portal/_base.html" %}
+{% block title %}{{ object.title }}{% endblock %}
+{% block inner %}
+<a href="{% url 'portal:announcements' %}" class="small">← Todos los anuncios</a>
+<article class="card-x p-4 mt-2" style="max-width:820px"><small class="text-muted">{{ object.published_on|date:"d/m/Y" }}</small><h1 class="h3 text-wine">{{ object.title }}</h1><div>{{ object.body|linebreaks }}</div></article>
+{% endblock %}

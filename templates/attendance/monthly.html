@@ -1,0 +1,12 @@
+{% extends "base_panel.html" %}
+{% block title %}Asistencia mensual{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Asistencia mensual</h1><a class="btn btn-outline-secondary btn-sm" href="{% url 'attendance:daily' %}">Registro diario</a></div>
+<div class="card-x p-3 mb-3"><form method="get" class="filter-bar">
+ <select class="form-select" name="section" required style="max-width:200px"><option value="">Sección…</option>{% for s in sections %}<option value="{{ s.pk }}" {% if sel_section == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.label }}</option>{% endfor %}</select>
+ <select class="form-select" name="month" style="max-width:160px">{% for n,m in months %}<option value="{{ n }}" {% if n == month %}selected{% endif %}>{{ m }}</option>{% endfor %}</select>
+ <input class="form-control" type="number" name="year" value="{{ year }}" style="max-width:110px"><button class="btn btn-wine">Ver</button></form></div>
+{% if section %}<div class="card-x p-3"><div class="table-responsive"><table class="table table-sm table-bordered text-center att-table align-middle"><thead><tr><th class="text-start">Estudiante</th>{% for d in days %}<th>{{ d }}</th>{% endfor %}<th>P</th><th>T</th><th>F</th><th>J</th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="text-start text-nowrap">{{ r.student.full_name }}</td>{% for c in r.cells %}<td class="c-{{ c|default:'x' }}">{{ c }}</td>{% endfor %}<td>{{ r.P }}</td><td>{{ r.T }}</td><td>{{ r.F }}</td><td>{{ r.J }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="small text-muted mb-0">P asistió · T tardanza · F faltó · J falta justificada</p></div>{% endif %}
+{% endblock %}

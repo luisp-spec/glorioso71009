@@ -1,0 +1,21 @@
+{% extends "base_panel.html" %}
+{% block title %}Reportes{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Reportes y exportaciones</h1><a class="btn btn-outline-secondary btn-sm" href="{% url 'reports:import_students' %}"><i class="bi bi-upload"></i> Importar estudiantes</a></div>
+<div class="card-x anim p-4"><p class="text-muted small">Elija un reporte, filtre los datos y descárguelo en PDF o Excel. Cada descarga queda registrada en la auditoría.</p>
+<form id="repForm" class="row g-3">
+ <div class="col-md-6"><label class="form-label">Reporte</label><select class="form-select" id="kind">{% for k,l in reports %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
+ <div class="col-md-3"><label class="form-label">Año escolar</label><select class="form-select" name="year"><option value="">Vigente</option>{% for y in years %}<option value="{{ y.pk }}" {% if current_year and y.pk == current_year.pk %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
+ <div class="col-md-3"><label class="form-label">Grado</label><select class="form-select" name="grade"><option value="">Todos</option>{% for g in grades %}<option value="{{ g.pk }}">{{ g }}</option>{% endfor %}</select></div>
+ <div class="col-md-3"><label class="form-label">Sección</label><select class="form-select" name="section"><option value="">Todas</option>{% for s in sections %}<option value="{{ s.pk }}">{{ s.label }} ({{ s.academic_year }})</option>{% endfor %}</select></div>
+ <div class="col-md-3"><label class="form-label">Periodo (evaluaciones)</label><select class="form-select" name="period"><option value="">Todos</option>{% for p in periods %}<option value="{{ p.pk }}">{{ p.name }} {{ p.academic_year }}</option>{% endfor %}</select></div>
+ <div class="col-md-3"><label class="form-label">Área (evaluaciones)</label><select class="form-select" name="area"><option value="">Primera área</option>{% for a in areas %}<option value="{{ a.pk }}">{{ a.name }}</option>{% endfor %}</select></div>
+ <div class="col-md-3"><label class="form-label">Mes (asistencia)</label><select class="form-select" name="month"><option value="">Actual</option>{% for m in months %}<option value="{{ m }}">{{ m }}</option>{% endfor %}</select></div>
+ <div class="col-12 d-flex gap-2"><button type="button" class="btn btn-wine" data-fmt="pdf"><i class="bi bi-file-earmark-pdf"></i> Generar PDF</button><button type="button" class="btn btn-outline-success" data-fmt="xlsx"><i class="bi bi-file-earmark-excel"></i> Descargar Excel</button></div>
+</form></div>
+<script>
+document.querySelectorAll('[data-fmt]').forEach(function(b){b.addEventListener('click',function(){
+  var f=document.getElementById('repForm'), p=new URLSearchParams(new FormData(f)), k=document.getElementById('kind').value;
+  var url='/reportes/descargar/'+k+'.'+b.dataset.fmt+'?'+p.toString(); if(b.dataset.fmt==='pdf') window.open(url,'_blank'); else window.location=url;});});
+</script>
+{% endblock %}

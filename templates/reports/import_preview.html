@@ -1,0 +1,10 @@
+{% extends "base_panel.html" %}
+{% block title %}Vista previa de importación{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Vista previa de importación</h1><a class="btn btn-outline-secondary btn-sm" href="{% url 'reports:import_students' %}">Subir otro archivo</a></div>
+{% if errors %}<div class="alert alert-danger"><strong>{{ errors|length }} fila(s) con errores.</strong> Corrija el archivo y vuelva a subirlo: no se importó nada.</div>
+<div class="card-x p-3 mb-3"><table class="table table-sm"><thead><tr><th>Fila</th><th>Estudiante</th><th>Errores</th></tr></thead><tbody>{% for e in errors %}<tr><td>{{ e.row }}</td><td>{{ e.name }}</td><td class="text-danger small">{{ e.errors|join:"; " }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+<div class="card-x p-3"><h2 class="h6">Filas válidas: {{ valid|length }}</h2>
+<div class="table-responsive" style="max-height:340px"><table class="table table-sm"><thead><tr><th>Doc.</th><th>Nombres</th><th>Apellidos</th><th>Nacimiento</th><th>Sexo</th></tr></thead><tbody>{% for r in valid|slice:":50" %}<tr><td>{{ r.doc_type }} {{ r.doc_number }}</td><td>{{ r.first_name }}</td><td>{{ r.paternal_surname }} {{ r.maternal_surname }}</td><td>{{ r.birth_date }}</td><td>{{ r.sex }}</td></tr>{% endfor %}</tbody></table></div>
+{% if can_confirm %}<form method="post" class="mt-3">{% csrf_token %}<input type="hidden" name="step" value="confirm"><button class="btn btn-wine">Confirmar e importar {{ valid|length }} estudiantes</button></form>{% endif %}</div>
+{% endblock %}
